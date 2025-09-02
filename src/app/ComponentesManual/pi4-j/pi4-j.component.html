@@ -1,0 +1,168 @@
+<div class="mb-4">
+    <a href="menuP" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Regresar al menú principal
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-primary text-white py-2">
+        <h3 class="mb-0 fs-5"><i class="bi bi-cpu me-2"></i>Control de Hardware con Pi4J</h3>
+    </div>
+    <div class="card-body p-3">
+        <p>Pi4J es una biblioteca que permite controlar los componentes GPIO de Raspberry Pi usando Java. A continuación, se muestran ejemplos básicos de cómo utilizarlo.</p>
+        
+        <h5 class="mt-3">Configuración inicial del proyecto</h5>
+        <p>Para usar Pi4J, añade la dependencia en tu archivo Maven (pom.xml):</p>
+        <div class="bg-dark text-light p-3 rounded mb-3">
+            <pre class="mb-0"><code>&lt;dependency&gt;
+    &lt;groupId&gt;com.pi4j&lt;/groupId&gt;
+    &lt;artifactId&gt;pi4j-core&lt;/artifactId&gt;
+    &lt;version&gt;2.3.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+        </div>
+        
+        <h5 class="mt-3">Ejemplo 1: Controlar un LED</h5>
+        <p>Este ejemplo muestra cómo encender y apagar un LED conectado al pin GPIO 18:</p>
+        <div class="bg-dark text-light p-3 rounded mb-3">
+            <pre class="mb-0"><code>import com.pi4j.Pi4J;
+import com.pi4j.io.gpio.digital.DigitalOutput;
+import com.pi4j.io.gpio.digital.DigitalState;
+
+public class ControlLED &#123;
+    public static void main(String[] args) throws InterruptedException &#123;
+        var pi4j = Pi4J.newAutoContext();
+        
+        var config = DigitalOutput.newConfigBuilder(pi4j)
+                .id("led")
+                .name("LED Control")
+                .address(18)
+                .shutdown(DigitalState.LOW)
+                .initial(DigitalState.LOW)
+                .provider("pigpio-digital-output");
+                
+        var led = pi4j.create(config);
+        
+        // Encender el LED
+        led.high();
+        System.out.println("LED encendido");
+        Thread.sleep(2000);
+        
+        // Apagar el LED
+        led.low();
+        System.out.println("LED apagado");
+        
+        pi4j.shutdown();
+    &#125;
+&#125;</code></pre>
+        </div>
+        
+        <h5 class="mt-3">Ejemplo 2: Leer un botón pulsador</h5>
+        <p>Este ejemplo muestra cómo leer el estado de un botón conectado al pin GPIO 17:</p>
+        <div class="bg-dark text-light p-3 rounded mb-3">
+            <pre class="mb-0"><code>import com.pi4j.Pi4J;
+import com.pi4j.io.gpio.digital.DigitalInput;
+import com.pi4j.io.gpio.digital.DigitalState;
+import com.pi4j.io.gpio.digital.PullResistance;
+
+public class LeerBoton &#123;
+    public static void main(String[] args) &#123;
+        var pi4j = Pi4J.newAutoContext();
+        
+        var config = DigitalInput.newConfigBuilder(pi4j)
+                .id("boton")
+                .name("Botón pulsador")
+                .address(17)
+                .pull(PullResistance.PULL_DOWN)
+                .provider("pigpio-digital-input");
+                
+        var boton = pi4j.create(config);
+        
+        boton.addListener(event -&gt; &#123;
+            if(event.state() == DigitalState.HIGH) &#123;
+                System.out.println("Botón presionado");
+            &#125; else &#123;
+                System.out.println("Botón liberado");
+            &#125;
+        &#125;);
+        
+        System.out.println("Presiona el botón...");
+        Thread.sleep(30000);
+        
+        pi4j.shutdown();
+    &#125;
+&#125;</code></pre>
+        </div>
+        
+        <h5 class="mt-3">Ejemplo 3: Sensor ultrasónico de distancia</h5>
+        <p>Este ejemplo muestra cómo usar un sensor HC-SR04 para medir distancia:</p>
+        <div class="bg-dark text-light p-3 rounded mb-3">
+            <pre class="mb-0"><code>import com.pi4j.Pi4J;
+import com.pi4j.io.gpio.digital.DigitalInput;
+import com.pi4j.io.gpio.digital.DigitalOutput;
+
+public class SensorDistancia &#123;
+    private static final int TRIG_PIN = 23;
+    private static final int ECHO_PIN = 24;
+    
+    public static void main(String[] args) throws Exception &#123;
+        var pi4j = Pi4J.newAutoContext();
+        
+        var trigConfig = DigitalOutput.newConfigBuilder(pi4j)
+                .id("trigger")
+                .address(TRIG_PIN)
+                .shutdown(DigitalState.LOW)
+                .initial(DigitalState.LOW)
+                .provider("pigpio-digital-output");
+                
+        var echoConfig = DigitalInput.newConfigBuilder(pi4j)
+                .id("echo")
+                .address(ECHO_PIN)
+                .pull(null)
+                .provider("pigpio-digital-input");
+                
+        var trigger = pi4j.create(trigConfig);
+        var echo = pi4j.create(echoConfig);
+        
+        // Medir distancia
+        trigger.low();
+        Thread.sleep(2);
+        
+        trigger.high();
+        Thread.sleep(0.01);
+        trigger.low();
+        
+        long startTime = System.nanoTime();
+        long endTime = System.nanoTime();
+        
+        while (echo.state() == DigitalState.LOW) &#123;
+            startTime = System.nanoTime();
+        &#125;
+        
+        while (echo.state() == DigitalState.HIGH) &#123;
+            endTime = System.nanoTime();
+        &#125;
+        
+        double duration = (endTime - startTime) / 1e6; // ms
+        double distance = duration * 0.0343 / 2; // cm
+        
+        System.out.printf("Distancia medida: %.2f cm%n", distance);
+        
+        pi4j.shutdown();
+    &#125;
+&#125;</code></pre>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-lightbulb"></i> Consejo: Asegúrate de que los pines GPIO que uses no estén siendo utilizados por otros programas o servicios en tu Raspberry Pi.
+        </div>
+        
+        <div class="mt-4">
+            <h5>Recursos adicionales:</h5>
+            <ul>
+                <li><a href="https://pi4j.com/documentation/" target="_blank">Documentación oficial de Pi4J</a></li>
+                <li><a href="https://github.com/Pi4J/pi4j-examples" target="_blank">Ejemplos de código en GitHub</a></li>
+                <li><a href="https://pinout.xyz/" target="_blank">Diagrama de pines de Raspberry Pi</a></li>
+            </ul>
+        </div>
+    </div>
+</div>

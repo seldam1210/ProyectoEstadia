@@ -1,0 +1,305 @@
+<div class="mb-4">
+    <a href="menuP" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Regresar al menú principal
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-primary text-white py-2">
+        <h3 class="mb-0 fs-5"><i class="bi bi-bug me-2"></i>Errores Comunes y Soluciones</h3>
+    </div>
+    <div class="card-body p-3">
+        <p>En esta sección encontrarás soluciones a los problemas más comunes al programar con Java en CrowPi.</p>
+        
+        <div class="accordion mt-4" id="erroresAccordion">
+
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#error1">
+                        <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Error: "No se puede encontrar el símbolo" o "Cannot find symbol"
+                    </button>
+                </h2>
+                <div id="error1" class="accordion-collapse collapse" data-bs-parent="#erroresAccordion">
+                    <div class="accordion-body">
+                        <h5>Descripción:</h5>
+                        <p>El compilador de Java no puede encontrar una clase, método o variable que estás intentando usar.</p>
+                        
+                        <h5>Causas comunes:</h5>
+                        <ul>
+                            <li>Falta importar la clase necesaria</li>
+                            <li>Error ortográfico en el nombre de la clase o método</li>
+                            <li>La biblioteca necesaria no está en el classpath</li>
+                            <li>Falta la dependencia en Maven/Gradle</li>
+                        </ul>
+                        
+                        <h5>Solución:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code>// Ejemplo: Error al usar Pi4J sin importar
+// Error: cannot find symbol Pi4J
+
+// Solución: añadir los imports necesarios
+import com.pi4j.Pi4J;
+import com.pi4j.io.gpio.digital.DigitalOutput;
+import com.pi4j.io.gpio.digital.DigitalState;
+
+// Verificar que las dependencias estén en pom.xml (Maven)
+&lt;dependency&gt;
+    &lt;groupId&gt;com.pi4j&lt;/groupId&gt;
+    &lt;artifactId&gt;pi4j-core&lt;/artifactId&gt;
+    &lt;version&gt;2.3.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#error2">
+                        <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Error: "GPIO no existe" o "No permissions to access GPIO"
+                    </button>
+                </h2>
+                <div id="error2" class="accordion-collapse collapse" data-bs-parent="#erroresAccordion">
+                    <div class="accordion-body">
+                        <h5>Descripción:</h5>
+                        <p>No tienes permisos para acceder a los puertos GPIO de la Raspberry Pi.</p>
+                        
+                        <h5>Causas comunes:</h5>
+                        <ul>
+                            <li>Ejecutar el programa sin permisos de superusuario</li>
+                            <li>El usuario no pertenece al grupo gpio</li>
+                            <li>Los puertos GPIO están siendo usados por otro proceso</li>
+                        </ul>
+                        
+                        <h5>Solución:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code>// Solución 1: Ejecutar con sudo
+sudo java -jar mi-programa.jar
+
+// Solución 2: Añadir usuario al grupo gpio
+sudo usermod -a -G gpio $USER
+
+// Solución 3: Verificar procesos que usan GPIO
+sudo lsof /dev/gpiomem
+
+// Solución 4: Usar Pi4J con permisos adecuados
+// Asegúrate de usar la versión más reciente de Pi4J que
+// maneja mejor los permisos</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#error3">
+                        <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Error: "Exception in thread main" con Pi4J
+                    </button>
+                </h2>
+                <div id="error3" class="accordion-collapse collapse" data-bs-parent="#erroresAccordion">
+                    <div class="accordion-body">
+                        <h5>Descripción:</h5>
+                        <p>Excepción general al inicializar Pi4J o acceder a los componentes.</p>
+                        
+                        <h5>Causas comunes:</h5>
+                        <ul>
+                            <li>No se ha inicializado el contexto de Pi4J</li>
+                            <li>Intento de usar un pin GPIO que no existe</li>
+                            <li>Conflicto de pines (un pin usado para múltiples propósitos)</li>
+                            <li>Proveedor incorrecto configurado en Pi4J</li>
+                        </ul>
+                        
+                        <h5>Solución:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code>// Solución: Inicializar correctamente Pi4J
+import com.pi4j.Pi4J;
+import com.pi4j.context.Context;
+
+public class MiAplicacion {{ '{' }}
+    public static void main(String[] args) {{ '{' }}
+        try {{ '{' }}
+            // Crear contexto de Pi4J
+            Context pi4j = Pi4J.newAutoContext();
+            
+            // Usar pi4j para crear componentes...
+            
+            // Al finalizar, cerrar el contexto
+            pi4j.shutdown();
+        {{ '}' }} catch (Exception e) {{ '{' }}
+            System.err.println("Error: " + e.getMessage());
+            e.printStackTrace();
+        {{ '}' }}
+    {{ '}' }}
+{{ '}' }}
+
+// Verificar que el número de pin es correcto
+// Los pines GPIO se numeran según la numeración BCM de Raspberry Pi
+// Ej: GPIO 18, no pin físico 12</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#error4">
+                        <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Sensor DHT11 no devuelve valores correctos
+                    </button>
+                </h2>
+                <div id="error4" class="accordion-collapse collapse" data-bs-parent="#erroresAccordion">
+                    <div class="accordion-body">
+                        <h5>Descripción:</h5>
+                        <p>El sensor de temperatura y humedad DHT11 devuelve valores incorrectos o errores de lectura.</p>
+                        
+                        <h5>Causas comunes:</h5>
+                        <ul>
+                            <li>Problemas de timing en la comunicación con el sensor</li>
+                            <li>Conexión eléctrica defectuosa</li>
+                            <li>Falta de una resistencia pull-up</li>
+                            <li>Distancia excesiva entre el sensor y la Raspberry Pi</li>
+                        </ul>
+                        
+                        <h5>Solución:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code>// Solución 1: Añadir resistencia pull-up de 10KΩ
+// Conectar entre VCC y DATA
+
+// Solución 2: Implementar reintentos de lectura
+public Dht11Data leerConReintentos(Dht11 dht11, int maxReintentos) {{ '{' }}
+    for (int i = 0; i < maxReintentos; i++) {{ '{' }}
+        try {{ '{' }}
+            Dht11Data data = dht11.readData();
+            if (data.isValid()) {{ '{' }}
+                return data;
+            {{ '}' }}
+            Thread.sleep(100); // Pequeña pausa entre intentos
+        {{ '}' }} catch (Exception e) {{ '{' }}
+            System.out.println("Intento " + (i+1) + " fallido");
+        {{ '}' }}
+    {{ '}' }}
+    throw new RuntimeException("No se pudo leer el sensor después de " + maxReintentos + " intentos");
+{{ '}' }}
+
+// Solución 3: Verificar cableado
+// VCC -> 3.3V (pin 1)
+// DATA -> GPIO (ej: pin 7)
+// GND -> Ground (pin 9)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#error5">
+                        <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Pantalla LCD no muestra información
+                    </button>
+                </h2>
+                <div id="error5" class="accordion-collapse collapse" data-bs-parent="#erroresAccordion">
+                    <div class="accordion-body">
+                        <h5>Descripción:</h5>
+                        <p>La pantalla LCD no muestra texto o no responde.</p>
+                        
+                        <h5>Causas comunes:</h5>
+                        <ul>
+                            <li>Dirección I2C incorrecta</li>
+                            <li>Falta activar la retroiluminación</li>
+                            <li>Contraste incorrecto</li>
+                            <li>Conexión I2C no habilitada</li>
+                        </ul>
+                        
+                        <h5>Solución:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code>// Solución 1: Verificar dirección I2C
+// Listar dispositivos I2C conectados
+sudo i2cdetect -y 1
+
+// Buscar la dirección del LCD (comúnmente 0x27 o 0x3F)
+
+// Solución 2: Habilitar I2C en Raspberry Pi
+sudo raspi-config
+// -> Interface Options -> I2C -> Enable
+
+// Solución 3: Asegurar inicialización correcta
+lcd.initialize();
+lcd.clear();
+lcd.backlightOn(); // Activar retroiluminación
+lcd.setContrast(50); // Ajustar contraste si es necesario
+
+// Solución 4: Verificar cableado
+// GND -> Ground
+// VCC -> 5V
+// SDA -> GPIO 2 (pin 3)
+// SCL -> GPIO 3 (pin 5)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#error6">
+                        <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Programa se cierra inesperadamente
+                    </button>
+                </h2>
+                <div id="error6" class="accordion-collapse collapse" data-bs-parent="#erroresAccordion">
+                    <div class="accordion-body">
+                        <h5>Descripción:</h5>
+                        <p>El programa termina abruptamente sin mensaje de error claro.</p>
+                        
+                        <h5>Causas comunes:</h5>
+                        <ul>
+                            <li>Excepción no capturada</li>
+                            <li>Problema de permisos</li>
+                            <li>Falta de recursos (memoria)</li>
+                            <li>Problemas con el cableado o componentes</li>
+                        </ul>
+                        
+                        <h5>Solución:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code>// Solución 1: Capturar excepciones adecuadamente
+public static void main(String[] args) {{ '{' }}
+    try {{ '{' }}
+        // Todo el código aquí
+    {{ '}' }} catch (Exception e) {{ '{' }}
+        System.err.println("Error no esperado: " + e.getMessage());
+        e.printStackTrace();
+    {{ '}' }} finally {{ '{' }}
+        // Código de limpieza
+    {{ '}' }}
+{{ '}' }}
+
+// Solución 2: Aumentar memoria si es necesario
+java -Xmx256m -jar mi-programa.jar
+
+// Solución 3: Verificar logs del sistema
+dmesg | tail -20
+
+// Solución 4: Usar try-with-resources para auto-cierre
+try (Context pi4j = Pi4J.newAutoContext()) {{ '{' }}
+    // Usar pi4j
+    // El contexto se cerrará automáticamente
+{{ '}' }} catch (Exception e) {{ '{' }}
+    e.printStackTrace();
+{{ '}' }}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-warning mt-4">
+            <i class="bi bi-lightbulb"></i> <strong>Consejo general:</strong> Siempre verifica el cableado físico antes de asumir que hay un error en el software. La mayoría de los problemas con Raspberry Pi y CrowPi están relacionados con conexiones incorrectas o componentes mal conectados.
+        </div>
+        
+        <div class="mt-4">
+            <h5>Recursos adicionales:</h5>
+            <ul>
+                <li><a href="https://pi4j.com/documentation/troubleshooting/" target="_blank">Guía de solución de problemas de Pi4J</a></li>
+                <li><a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html" target="_blank">Documentación oficial de Raspberry Pi</a></li>
+                <li><a href="https://github.com/Pi4J/pi4j-examples" target="_blank">Ejemplos oficiales de Pi4J</a></li>
+                <li><a href="https://pinout.xyz/" target="_blank">Diagrama de pines de Raspberry Pi</a></li>
+            </ul>
+        </div>
+    </div>
+</div>

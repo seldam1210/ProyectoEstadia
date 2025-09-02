@@ -1,0 +1,329 @@
+<div class="mb-4">
+    <a href="menuP" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Regresar al menú principal
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-info text-white py-2">
+        <h3 class="mb-0 fs-5"><i class="bi bi-lightbulb me-2"></i>Consejos para Programación Java con CrowPi</h3>
+    </div>
+    <div class="card-body p-3">
+        <p>Aquí encontrarás consejos prácticos, mejores prácticas y recursos adicionales para programar con Java en CrowPi con Raspberry Pi 5.</p>
+        
+        <div class="accordion mt-4" id="consejosAccordion">
+
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#consejo1">
+                        <i class="bi bi-code-square text-info me-2"></i> Mejores Prácticas de Programación
+                    </button>
+                </h2>
+                <div id="consejo1" class="accordion-collapse collapse" data-bs-parent="#consejosAccordion">
+                    <div class="accordion-body">
+                        <h5>Consejos para un código más eficiente:</h5>
+                        <ul>
+                            <li>Usa el patrón de diseño Singleton para el contexto de Pi4J</li>
+                            <li>Implementa el cierre adecuado de recursos GPIO</li>
+                            <li>Utiliza hilos separados para operaciones de E/S bloqueantes</li>
+                            <li>Maneja adecuadamente las excepciones en operaciones de hardware</li>
+                        </ul>
+                        
+                        <h5>Ejemplo de implementación:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code>// Gestión adecuada de recursos con try-with-resources
+try (var pi4j = Pi4J.newAutoContext()) {{ '{' }}
+    var ledConfig = DigitalOutput.newConfigBuilder(pi4j)
+        .id("led")
+        .name("LED Rojo")
+        .address(22)
+        .build();
+        
+    var led = pi4j.create(ledConfig);
+    
+    // Parpadear LED
+    for (int i = 0; i < 5; i++) {{ '{' }}
+        led.high();
+        Thread.sleep(500);
+        led.low();
+        Thread.sleep(500);
+    {{ '}' }}
+{{ '}' }} catch (Exception e) {{ '{' }}
+    System.err.println("Error: " + e.getMessage());
+{{ '}' }}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#consejo2">
+                        <i class="bi bi-lightning-charge text-info me-2"></i> Mejora de velocidad 
+                    </button>
+                </h2>
+                <div id="consejo2" class="accordion-collapse collapse" data-bs-parent="#consejosAccordion">
+                    <div class="accordion-body">
+                        <h5>Consejos para mejorar el rendimiento:</h5>
+                        <ul>
+                            <li>Minimiza el acceso directo a GPIO en bucles intensivos</li>
+                            <li>Usa caché para valores de sensores que no cambian frecuentemente</li>
+                            <li>Evita crear instancias de componentes en cada ejecución</li>
+                            <li>Considera usar lecturas por lotes para múltiples sensores</li>
+                        </ul>
+                        
+                        <h5>Ejemplo de lectura eficiente de sensores:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code>// Clase para gestionar lecturas eficientes de sensores
+public class SensorManager {{ '{' }}
+    private final Map&lt;String, Double&gt; sensorCache = new HashMap&lt;&gt;();
+    private final long cacheTimeout;
+    
+    public SensorManager(long cacheTimeoutMs) {{ '{' }}
+        this.cacheTimeout = cacheTimeoutMs;
+    {{ '}' }}
+    
+    public double readSensor(String sensorId, Supplier&lt;Double&gt; sensorReader) {{ '{' }}
+        long currentTime = System.currentTimeMillis();
+        CacheEntry cached = sensorCache.get(sensorId);
+        
+        if (cached != null && (currentTime - cached.timestamp) &lt; cacheTimeout) {{ '{' }}
+            return cached.value;
+        {{ '}' }}
+        
+        double newValue = sensorReader.get();
+        sensorCache.put(sensorId, new CacheEntry(newValue, currentTime));
+        return newValue;
+    {{ '}' }}
+    
+    private static class CacheEntry {{ '{' }}
+        final double value;
+        final long timestamp;
+        
+        CacheEntry(double value, long timestamp) {{ '{' }}
+            this.value = value;
+            this.timestamp = timestamp;
+        {{ '}' }}
+    {{ '}' }}
+{{ '}' }}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#consejo3">
+                        <i class="bi bi-shield-check text-info me-2"></i> Prevención de errores 
+                    </button>
+                </h2>
+                <div id="consejo3" class="accordion-collapse collapse" data-bs-parent="#consejosAccordion">
+                    <div class="accordion-body">
+                        <h5>Consejos para un código más seguro:</h5>
+                        <ul>
+                            <li>Implementa timeouts para operaciones de hardware</li>
+                            <li>Valida siempre los valores leídos de sensores</li>
+                            <li>Protege contra condiciones de carrera en acceso a recursos compartidos</li>
+                            <li>Usa circuit breakers para operaciones fallidas repetidamente</li>
+                        </ul>
+                        
+                        <h5>Ejemplo de timeout para operaciones:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code>// Método con timeout para operaciones de hardware
+public static &lt;T&gt; T executeWithTimeout(Callable&lt;T&gt; task, long timeoutMs) 
+        throws Exception {{ '{' }}
+    ExecutorService executor = Executors.newSingleThreadExecutor();
+    Future&lt;T&gt; future = executor.submit(task);
+    
+    try {{ '{' }}
+        return future.get(timeoutMs, TimeUnit.MILLISECONDS);
+    {{ '}' }} catch (TimeoutException e) {{ '{' }}
+        future.cancel(true);
+        throw new RuntimeException("Operación excedió el tiempo máximo de " + 
+                                  timeoutMs + "ms");
+    {{ '}' }} finally {{ '{' }}
+        executor.shutdown();
+    {{ '}' }}
+{{ '}' }}
+
+// Uso del método con timeout
+try {{ '{' }}
+    Double temperature = executeWithTimeout(() -&gt; {{ '{' }}
+        return dhtSensor.readTemperature();
+    {{ '}' }}, 2000); // Timeout de 2 segundos
+{{ '}' }} catch (Exception e) {{ '{' }}
+    System.err.println("Error leyendo sensor: " + e.getMessage());
+{{ '}' }}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#consejo4">
+                        <i class="bi bi-journal-code text-info me-2"></i> Estructura de Proyectos
+                    </button>
+                </h2>
+                <div id="consejo4" class="accordion-collapse collapse" data-bs-parent="#consejosAccordion">
+                    <div class="accordion-body">
+                        <h5>Consejos para organizar tus proyectos:</h5>
+                        <ul>
+                            <li>Separa la lógica de hardware de la lógica de negocio</li>
+                            <li>Usa interfaces para abstraer los componentes hardware</li>
+                            <li>Crea fábricas para la creación de componentes</li>
+                            <li>Implementa un patrón de diseño para gestionar recursos</li>
+                        </ul>
+                        
+                        <h5>Ejemplo de estructura recomendada:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code>// Estructura de paquetes recomendada
+src/
+├── main/
+│   ├── java/
+│   │   ├── com/
+│   │   │   └── crowpi/
+│   │   │       ├── components/       # Componentes hardware
+│   │   │       │   ├── Led.java
+│   │   │       │   ├── Button.java
+│   │   │       │   └── Sensor.java
+│   │   │       ├── services/         # Servicios de aplicación
+│   │   │       │   ├── GpioService.java
+│   │   │       │   └── SensorService.java
+│   │   │       ├── tasks/            # Tareas programadas
+│   │   │       │   └── SensorReadingTask.java
+│   │   │       └── util/             # Utilidades
+│   │   │           └── Pi4JContext.java
+│   │   └── application/
+│   │       └── MainApplication.java
+│   └── resources/
+│       └── application.properties
+└── test/
+    └── java/
+        └── com/
+            └── crowpi/
+                └── components/
+                    └── LedTest.java</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#consejo5">
+                        <i class="bi bi-book text-info me-2"></i> Recursos Adicionales
+                    </button>
+                </h2>
+                <div id="consejo5" class="accordion-collapse collapse" data-bs-parent="#consejosAccordion">
+                    <div class="accordion-body">
+                        <h5>Páginas web y recursos recomendados:</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Documentación Oficial</h6>
+                                        <ul class="list-unstyled">
+                                            <li><a href="https://pi4j.com/" target="_blank">Pi4J Documentation</a></li>
+                                            <li><a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html" target="_blank">Raspberry Pi Docs</a></li>
+                                            <li><a href="https://docs.oracle.com/en/java/" target="_blank">Java Documentation</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Comunidad y Tutoriales</h6>
+                                        <ul class="list-unstyled">
+                                            <li><a href="https://github.com/Pi4J/pi4j-examples" target="_blank">Pi4J Examples</a></li>
+                                            <li><a href="https://www.raspberrypi.com/forums/" target="_blank">Raspberry Pi Forums</a></li>
+                                            <li><a href="https://stackoverflow.com/questions/tagged/pi4j" target="_blank">Stack Overflow Pi4J</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h5 class="mt-3">Libros recomendados:</h5>
+                        <ul>
+                            <li>"Raspberry Pi Cookbook" by Simon Monk</li>
+                            <li>"Java Programming for Raspberry Pi" by Stephen Chin</li>
+                            <li>"Exploring Raspberry Pi" by Derek Molloy</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#consejo6">
+                        <i class="bi bi-tools text-info me-2"></i> Herramientas de Desarrollo
+                    </button>
+                </h2>
+                <div id="consejo6" class="accordion-collapse collapse" data-bs-parent="#consejosAccordion">
+                    <div class="accordion-body">
+                        <h5>Herramientas útiles para desarrollo:</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h6 class="card-title">IDEs y Editores</h6>
+                                        <ul>
+                                            <li>Visual Studio Code con extensiones Java</li>
+                                            <li>IntelliJ IDEA Community Edition</li>
+                                            <li>Eclipse IDE for Java Developers</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Utilidades de Sistema</h6>
+                                        <ul>
+                                            <li>GPIO Command Line Tools</li>
+                                            <li>Remote Debugging Tools</li>
+                                            <li>System Monitoring Utilities</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h5>Configuración recomendada para desarrollo remoto:</h5>
+                        <div class="bg-dark text-light p-3 rounded mb-3">
+                            <pre class="mb-0"><code># Configuración para acceso SSH
+ssh pi&#64;raspberrypi.local
+
+# Configuración para transferencia de archivos
+scp target/myapp.jar pi&#64;raspberrypi.local:/home/pi/
+
+# Ejecución remota de aplicaciones Java
+ssh pi&#64;raspberrypi.local 'java -jar /home/pi/myapp.jar'
+
+# Monitorización de recursos
+ssh pi&#64;raspberrypi.local 'top'
+ssh pi&#64;raspberrypi.local 'vcgencmd measure_temp'</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-info-circle"></i> <strong>Tip adicional:</strong> Siempre prueba tus programas Java con componentes hardware desconectados o con resistencias de protección para evitar daños en tu CrowPi o Raspberry Pi.
+        </div>
+        
+        <div class="mt-4">
+            <h5>¿Necesitas más ayuda?</h5>
+            <ul>
+                <li>Revisa la sección de Errores Comunes y Soluciones</li>
+                <li>Consulta los ejemplos prácticos incluidos en el manual</li>
+                <li>Visita el <a href="https://github.com/Pi4J/pi4j-examples" target="_blank">Repositorio oficial de ejemplos Pi4J</a></li>
+            </ul>
+        </div>
+    </div>
+</div>

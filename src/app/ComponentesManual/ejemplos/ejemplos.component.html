@@ -1,0 +1,415 @@
+<div class="mb-4">
+    <a href="menuP" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Regresar al menú principal
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-primary text-white py-2">
+        <h3 class="mb-0 fs-5"><i class="bi bi-code-slash me-2"></i>Ejemplos de Programación CrowPi con Java</h3>
+    </div>
+    <div class="card-body p-3">
+        <p>Explora estos ejemplos prácticos completos para aprender a programar los diferentes componentes del CrowPi con Java y Pi4J.</p>
+        
+        <div class="row mt-4">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-light py-2">
+                        <h5 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Control de LED</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Ejemplo para controlar los LEDs de la placa CrowPi:</p>
+                        <div class="bg-dark text-light p-2 rounded mb-2">
+                            <pre class="mb-0 small"><code>import com.pi4j.Pi4J;
+import com.pi4j.io.gpio.digital.DigitalOutput;
+import com.pi4j.io.gpio.digital.DigitalState;
+
+public class ControlLED &#123;
+    public static void main(String[] args) throws InterruptedException &#123;
+        // Crear contexto Pi4J
+        var pi4j = Pi4J.newAutoContext();
+        
+        // Configurar pin digital como salida para LED
+        var config = DigitalOutput.newConfigBuilder(pi4j)
+                .id("led")
+                .name("LED Control")
+                .address(18) // Pin GPIO 18
+                .shutdown(DigitalState.LOW)
+                .initial(DigitalState.LOW)
+                .provider("pigpio-digital-output");
+                
+        // Crear instancia de LED
+        var led = pi4j.create(config);
+        
+        System.out.println("Iniciando control de LED...");
+        
+        // Encender el LED
+        led.high();
+        System.out.println("LED encendido");
+        Thread.sleep(2000);
+        
+        // Apagar el LED
+        led.low();
+        System.out.println("LED apagado");
+        Thread.sleep(1000);
+        
+        // Hacer parpadear el LED 5 veces
+        for (int i = 0; i < 5; i++) &#123;
+            led.toggle();
+            System.out.println("LED " + (led.state() == DigitalState.HIGH ? "encendido" : "apagado"));
+            Thread.sleep(500);
+        &#125;
+        
+        // Apagar LED definitivamente
+        led.low();
+        
+        // Cerrar contexto Pi4J
+        pi4j.shutdown();
+        System.out.println("Programa finalizado");
+    &#125;
+&#125;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-light py-2">
+                        <h5 class="mb-0"><i class="bi bi-controller me-2"></i>Lectura de Botones</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Ejemplo para detectar pulsaciones de botones:</p>
+                        <div class="bg-dark text-light p-2 rounded mb-2">
+                            <pre class="mb-0 small"><code>import com.pi4j.Pi4J;
+import com.pi4j.io.gpio.digital.DigitalInput;
+import com.pi4j.io.gpio.digital.DigitalState;
+import com.pi4j.io.gpio.digital.PullResistance;
+
+public class LecturaBoton &#123;
+    public static void main(String[] args) throws InterruptedException &#123;
+        // Crear contexto Pi4J
+        var pi4j = Pi4J.newAutoContext();
+        
+        // Configurar pin digital como entrada para botón
+        var config = DigitalInput.newConfigBuilder(pi4j)
+                .id("boton")
+                .name("Botón pulsador")
+                .address(17) // Pin GPIO 17
+                .pull(PullResistance.PULL_DOWN)
+                .provider("pigpio-digital-input");
+                
+        // Crear instancia de botón
+        var boton = pi4j.create(config);
+        
+        System.out.println("Lectura de botón iniciada. Presiona el botón...");
+        
+        // Añadir listener para detectar cambios de estado
+        boton.addListener(event -> &#123;
+            if (event.state() == DigitalState.HIGH) &#123;
+                System.out.println("Botón PRESIONADO");
+            &#125; else &#123;
+                System.out.println("Botón LIBERADO");
+            &#125;
+        &#125;);
+        
+        // También podemos leer el estado actual directamente
+        System.out.println("Estado inicial del botón: " + boton.state());
+        
+        // Mantener el programa ejecutándose por 30 segundos
+        Thread.sleep(30000);
+        
+        System.out.println("Finalizando programa de lectura de botón");
+        
+        // Cerrar contexto Pi4J
+        pi4j.shutdown();
+    &#125;
+&#125;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-light py-2">
+                        <h5 class="mb-0"><i class="bi bi-soundwave me-2"></i>Sensor de Sonido</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Ejemplo para usar el sensor de sonido:</p>
+                        <div class="bg-dark text-light p-2 rounded mb-2">
+                            <pre class="mb-0 small"><code>import com.pi4j.Pi4J;
+import com.pi4j.io.gpio.analog.AnalogInput;
+import com.pi4j.io.gpio.analog.AnalogValue;
+import com.pi4j.context.Context;
+
+public class SensorSonido &#123;
+    public static void main(String[] args) throws InterruptedException &#123;
+        // Crear contexto Pi4J
+        Context pi4j = Pi4J.newAutoContext();
+        
+        // Configurar entrada analógica para sensor de sonido
+        AnalogInput soundSensor = AnalogInput.newBuilder(pi4j)
+                .id("sound-sensor")
+                .name("Sensor de Sonido")
+                .address(0) // Canal ADC 0
+                .build();
+        
+        System.out.println("Iniciando monitor de sonido...");
+        System.out.println("El sensor responderá a sonidos fuertes");
+        
+        // Leer valores durante 30 segundos
+        long startTime = System.currentTimeMillis();
+        while (System.currentTimeMillis() - startTime < 30000) &#123;
+            // Leer valor actual del sensor
+            AnalogValue soundValue = soundSensor.read();
+            double soundLevel = soundValue.getValue();
+            
+            // Mostrar valor y determinar si hay sonido fuerte
+            if (soundLevel > 0.7) &#123;
+                System.out.printf("¡Sonido detectado! Nivel: %.2f%n", soundLevel);
+            &#125; else &#123;
+                System.out.printf("Nivel de sonido: %.2f%n", soundLevel);
+            &#125;
+            
+            Thread.sleep(200); // Esperar 200ms entre lecturas
+        &#125;
+        
+        System.out.println("Monitor de sonido finalizado");
+        
+        // Cerrar contexto Pi4J
+        pi4j.shutdown();
+    &#125;
+&#125;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-light py-2">
+                        <h5 class="mb-0"><i class="bi bi-brightness-high me-2"></i>Sensor de Luz</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Ejemplo para medir niveles de luz:</p>
+                        <div class="bg-dark text-light p-2 rounded mb-2">
+                            <pre class="mb-0 small"><code>import com.pi4j.Pi4J;
+import com.pi4j.io.gpio.analog.AnalogInput;
+import com.pi4j.io.gpio.analog.AnalogValue;
+import com.pi4j.io.gpio.digital.DigitalOutput;
+import com.pi4j.io.gpio.digital.DigitalState;
+import com.pi4j.context.Context;
+
+public class SensorLuz &#123;
+    public static void main(String[] args) throws InterruptedException &#123;
+        // Crear contexto Pi4J
+        Context pi4j = Pi4J.newAutoContext();
+        
+        // Configurar entrada analógica para sensor de luz (LDR)
+        AnalogInput lightSensor = AnalogInput.newBuilder(pi4j)
+                .id("light-sensor")
+                .name("Sensor de Luz")
+                .address(1) // Canal ADC 1
+                .build();
+                
+        // Configurar LED para indicar oscuridad
+        DigitalOutput led = DigitalOutput.newBuilder(pi4j)
+                .id("indicator-led")
+                .name("LED Indicador")
+                .address(22) // Pin GPIO 22
+                .shutdown(DigitalState.LOW)
+                .initial(DigitalState.LOW)
+                .build();
+        
+        System.out.println("Iniciando monitor de luz ambiental...");
+        
+        // Leer valores durante 30 segundos
+        long startTime = System.currentTimeMillis();
+        while (System.currentTimeMillis() - startTime < 30000) &#123;
+            // Leer valor actual del sensor
+            AnalogValue lightValue = lightSensor.read();
+            double lightLevel = lightValue.getValue();
+            
+            // Mostrar valor y controlar LED según nivel de luz
+            System.out.printf("Nivel de luz: %.2f - ", lightLevel);
+            
+            if (lightLevel < 0.3) &#123;
+                System.out.println("Oscuro, encendiendo LED");
+                led.high();
+            &#125; else &#123;
+                System.out.println("Suficiente luz, apagando LED");
+                led.low();
+            &#125;
+            
+            Thread.sleep(1000); // Esperar 1 segundo entre lecturas
+        &#125;
+        
+        // Asegurarse de apagar el LED al finalizar
+        led.low();
+        System.out.println("Monitor de luz finalizado");
+        
+        // Cerrar contexto Pi4J
+        pi4j.shutdown();
+    &#125;
+&#125;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-light py-2">
+                        <h5 class="mb-0"><i class="bi bi-thermometer-half me-2"></i>Sensor de Temperatura</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Ejemplo para leer temperatura y humedad:</p>
+                        <div class="bg-dark text-light p-2 rounded mb-2">
+                            <pre class="mb-0 small"><code>import com.pi4j.Pi4J;
+import com.pi4j.context.Context;
+import com.pi4j.devices.dht11.Dht11;
+import com.pi4j.devices.dht11.Dht11Data;
+
+public class SensorTemperatura &#123;
+    public static void main(String[] args) &#123;
+        try &#123;
+            // Crear contexto Pi4J
+            Context pi4j = Pi4J.newAutoContext();
+            
+            // Configurar sensor DHT11 (temperatura y humedad)
+            // Nota: El DHT11 requiere un protocolo especial de comunicación
+            Dht11 dht11 = new Dht11(pi4j, 4); // Pin GPIO 4
+            
+            System.out.println("Leyendo sensor de temperatura y humedad...");
+            
+            // Leer datos del sensor
+            Dht11Data data = dht11.readData();
+            
+            // Verificar si la lectura fue exitosa
+            if (data.isValid()) &#123;
+                // Obtener valores
+                double temperature = data.getTemperature();
+                double humidity = data.getHumidity();
+                
+                // Mostrar resultados
+                System.out.printf("Temperatura: %.1f°C%n", temperature);
+                System.out.printf("Humedad: %.1f%%%n", humidity);
+                
+                // Interpretar valores
+                if (temperature > 30) &#123;
+                    System.out.println("¡Hace calor!");
+                &#125; else if (temperature < 10) &#123;
+                    System.out.println("¡Hace frío!");
+                &#125; else &#123;
+                    System.out.println("Temperatura agradable");
+                &#125;
+            &#125; else &#123;
+                System.out.println("Error en la lectura del sensor");
+            &#125;
+            
+            // Cerrar contexto Pi4J
+            pi4j.shutdown();
+            
+        &#125; catch (Exception e) &#123;
+            System.err.println("Error: " + e.getMessage());
+            e.printStackTrace();
+        &#125;
+    &#125;
+&#125;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-light py-2">
+                        <h5 class="mb-0"><i class="bi bi-display me-2"></i>Pantalla LCD</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Ejemplo para mostrar información en pantalla LCD:</p>
+                        <div class="bg-dark text-light p-2 rounded mb-2">
+                            <pre class="mb-0 small"><code>import com.pi4j.Pi4J;
+import com.pi4j.context.Context;
+import com.pi4j.devices.lcd16x2.LCD16x2;
+import com.pi4j.io.i2c.I2CConfig;
+
+public class PantallaLCD &#123;
+    public static void main(String[] args) throws InterruptedException &#123;
+        // Crear contexto Pi4J
+        Context pi4j = Pi4J.newAutoContext();
+        
+        // Configurar comunicación I2C para LCD
+        I2CConfig i2cConfig = I2CConfig.newBuilder(pi4j)
+                .id("lcd-i2c")
+                .bus(1)
+                .device(0x27) // Dirección I2C común para LCD
+                .build();
+                
+        // Crear instancia de LCD
+        LCD16x2 lcd = new LCD16x2(pi4j, i2cConfig);
+        
+        // Inicializar LCD
+        lcd.initialize();
+        lcd.clear();
+        lcd.backlightOn();
+        
+        System.out.println("Mostrando mensajes en LCD...");
+        
+        // Mostrar mensaje en primera línea
+        lcd.setCursorPosition(0, 0);
+        lcd.write("Hola CrowPi!");
+        
+        // Esperar 2 segundos
+        Thread.sleep(2000);
+        
+        // Mostrar mensaje en segunda línea
+        lcd.setCursorPosition(0, 1);
+        lcd.write("Java + Pi4J");
+        
+        // Esperar 2 segundos
+        Thread.sleep(2000);
+        
+        // Limpiar pantalla y mostrar mensaje centrado
+        lcd.clear();
+        lcd.setCursorPosition(3, 0);
+        lcd.write("Proyecto");
+        lcd.setCursorPosition(4, 1);
+        lcd.write("IoT");
+        
+        // Esperar 3 segundos
+        Thread.sleep(3000);
+        
+        // Demostrar desplazamiento de texto
+        lcd.clear();
+        String longText = "Este es un texto largo que se desplazara en la pantalla LCD ";
+        for (int i = 0; i < longText.length(); i++) &#123;
+            lcd.clear();
+            lcd.setCursorPosition(0, 0);
+            String displayText = longText.substring(i, Math.min(i + 16, longText.length()));
+            lcd.write(displayText);
+            Thread.sleep(300);
+        &#125;
+        
+        // Apagar retroiluminación y limpiar pantalla
+        lcd.backlightOff();
+        lcd.clear();
+        
+        System.out.println("Demo de LCD finalizada");
+        
+        // Cerrar contexto Pi4J
+        pi4j.shutdown();
+    &#125;
+&#125;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-lightbulb"></i> Consejo: Estos ejemplos asumen que ya tienes configuradas las dependencias de Pi4J y las conexiones físicas correctas. Asegúrate de ajustar los números de pin según tu configuración específica.
+        </div>
+    </div>
+</div>
